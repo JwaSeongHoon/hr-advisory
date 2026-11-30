@@ -1,36 +1,48 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# 인사노무 상시자문 솔루션 (Next.js)
 
-## Getting Started
+`../PLAN.md` 기획안과 `../PROPOSAL.md` 제안서를 웹 솔루션으로 구현한 프로젝트입니다.
+Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4
 
-First, run the development server:
+## 실행
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build && npm start
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## 페이지 구성 (PLAN.md 목차 대응)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| 경로 | PLAN.md | 기능 |
+|---|---|---|
+| `/` | 1. 기획 방향 | 핵심 메시지, 노조법 현황 수치, 2027 시행 사항, 처벌 강화, 도구 진입 |
+| `/laws` | 3-1, 3-3, 3-4 | 2027 월별 시행 캘린더 + 상태·유형·키워드 필터 법령 목록 |
+| `/labor-union` | 3-2 | 개정 노조법 현황, 판정 사례, 분쟁 4단계, 원청 교섭 대응 패키지 |
+| `/diagnosis` | 목차 3 | 유형별 리스크 자가진단 → 리스크 수준·추천 패키지 |
+| `/services` | 4 | 상시자문, 특화 패키지 A~G, 별도 업무 |
+| `/pricing` | 5 | 인원 구간·패키지·12개월 할인 반영 견적 계산기 |
+| `/process` | 6 | 4단계 방법론, 2027 상반기 실행 일정, 수행 조직·실적 |
+| `/proposal` | 목차 전체 | 진단·견적이 반영된 **맞춤 제안서 생성 → PDF 저장(인쇄)** |
+| `/contact` | — | 상담 신청 폼 → `POST /api/contact` |
+| `/sources` | 8 | 근거 자료 |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+진단 → 견적 → 제안서 → 상담 신청은 하나의 고객 프로필(`src/lib/profile.ts`)을 공유합니다.
+프로필은 브라우저 localStorage에만 저장됩니다.
 
-## Learn More
+## 수정 위치
 
-To learn more about Next.js, take a look at the following resources:
+모든 콘텐츠는 `src/data/` 에 있습니다. 법령이 바뀌면 이 폴더만 고치면 됩니다.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| 파일 | 내용 | 해야 할 일 |
+|---|---|---|
+| `site.ts` | 노무법인명·연락처·수행 조직·실적 | **`[ ]` 자리표시자를 실제 값으로 교체** |
+| `pricing.ts` | 월 자문료·패키지 착수가·할인율 | **예시 금액 → 자사 기준 금액** |
+| `laws.ts` | 법령 시행일·내용 (`uncertain: true` = 시행일 확인 필요) | 시행령 확정 시 갱신 |
+| `laborUnion.ts` | 노조법 통계·판정 사례 | 신규 판정 추가 |
+| `diagnosis.ts` | 자가진단 문항·가중치·연결 패키지 | |
+| `services.ts`, `process.ts`, `sources.ts` | 서비스·일정·출처 | |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+## 상담 신청 저장
 
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+데모 구현으로 `.data/inquiries.jsonl` 에 한 줄씩 저장합니다(git 제외).
+Vercel 등 서버리스 환경은 파일 시스템이 유지되지 않으므로, 운영 배포 전 `src/app/api/contact/route.ts` 를 DB·CRM·메일 발송으로 교체하세요.
