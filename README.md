@@ -45,4 +45,5 @@ npm run build && npm start
 ## 상담 신청 저장
 
 데모 구현으로 `.data/inquiries.jsonl` 에 한 줄씩 저장합니다(git 제외).
-Vercel 등 서버리스 환경은 파일 시스템이 유지되지 않으므로, 운영 배포 전 `src/app/api/contact/route.ts` 를 DB·CRM·메일 발송으로 교체하세요.
+Vercel 등 서버리스 환경은 파일을 쓸 수 없으므로 접수 내용을 서버 로그(Vercel 대시보드 → Logs, `[inquiry]`)에 남깁니다.
+로그는 보관 기간이 짧으니, 실제 운영 전 `src/app/api/contact/route.ts` 를 DB·CRM·메일 발송으로 교체하세요.

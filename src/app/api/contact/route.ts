@@ -4,7 +4,8 @@ import { validateInquiry, type Inquiry } from "@/lib/inquiry";
 
 /**
  * 상담 신청 접수.
- * 데모 구현: 프로젝트 루트의 .data/inquiries.jsonl 에 한 줄씩 저장한다.
+ * 데모 구현: 프로젝트 루트의 .data/inquiries.jsonl 에 한 줄씩 저장하고,
+ * 파일을 쓸 수 없는 환경(Vercel)에서는 서버 로그로 남긴다.
  * 운영 배포 시 DB·CRM·메일 발송으로 교체하세요.
  */
 export async function POST(request: Request) {
@@ -32,9 +33,14 @@ export async function POST(request: Request) {
     message: body.message?.trim() ?? "",
   };
 
-  const dir = path.join(process.cwd(), ".data");
-  await mkdir(dir, { recursive: true });
-  await appendFile(path.join(dir, "inquiries.jsonl"), JSON.stringify(record) + "\n", "utf8");
+  try {
+    const dir = path.join(process.cwd(), ".data");
+    await mkdir(dir, { recursive: true });
+    await appendFile(path.join(dir, "inquiries.jsonl"), JSON.stringify(record) + "\n", "utf8");
+  } catch {
+    // Vercel 등 서버리스 환경은 파일 시스템이 읽기 전용 → 서버 로그(Vercel Logs)에 남긴다.
+    console.info("[inquiry]", JSON.stringify(record));
+  }
 
   return Response.json({ ok: true, id: record.id });
 }
